@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#00a6c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>FRONTIER KART RACING — 3D Arcade Battle Kart Racing</title>
+  <link rel="icon" type="image/png" href="build/icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fullscreen 3D WebGL Canvas -->
+  <canvas id="game-canvas" aria-label="Frontier Kart Racing 3D Canvas"></canvas>
+
+  <!-- WebGL Error Fallback -->
+  <div id="webgl-error" class="modal-overlay hidden">
+    <div class="panel-card modal-card">
+      <h2>WebGL Tidak Tersedia</h2>
+      <p>Browser Anda belum mendukung WebGL untuk menjalankan game 3D ini.</p>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <section id="screen-menu" class="ui-screen menu-screen">
+    <div class="menu-topbar">
+      <div id="menu-level-pill" class="star-pill">⭐ LV.1 • 0 XP</div>
+      <div class="coin-pill">
+        <span class="coin-icon">🪙</span>
+        <strong id="menu-coins">100</strong>
+        <span class="coin-unit">KOIN</span>
+      </div>
+    </div>
+
+    <div class="menu-wrapper">
+      <header class="game-logo">
+        <div class="logo-badge">3D ARCADE BATTLE KART RACING</div>
+        <h1>
+          <span class="logo-frontier">FRONTIER</span>
+          <span class="logo-kart">KART RACING</span>
+        </h1>
+      </header>
+
+      <div class="menu-summary-bar">
+        <div class="summary-pill">
+          <span class="pill-label">KART</span>
+          <strong id="menu-current-kart">Coral Dasher (Balanced Kart)</strong>
+        </div>
+        <div class="summary-pill">
+          <span class="pill-label">LINTASAN</span>
+          <strong id="menu-current-track">Sunset Lagoon</strong>
+        </div>
+        <div class="summary-pill">
+          <span class="pill-label">WAKTU</span>
+          <strong id="menu-current-time">☀️ Siang Hari</strong>
+        </div>
+      </div>
+
+      <nav class="menu-nav" aria-label="Menu Utama">
+        <button id="btn-career" type="button" class="arcade-btn btn-career btn-career-hero">
+          <span class="btn-icon">🏆</span>
+          <span>CAREER MODE</span>
+          <span id="menu-career-badge" class="career-hero-badge">Rookie Cup • 0/5 Cup</span>
+        </button>
+
+        <div class="menu-hero-row">
+          <button id="btn-play" type="button" class="arcade-btn btn-primary btn-play-hero">
+            <span class="btn-icon">🏁</span> PLAY
+          </button>
+          <button id="btn-battle" type="button" class="arcade-btn btn-battle btn-play-hero">
+            <span class="btn-icon">⚡</span> BATTLE MODE
+          </button>
+        </div>
+
+        <button id="btn-multiplayer" type="button" class="arcade-btn btn-mp btn-mp-hero">
+          <span class="btn-icon">🌐</span>
+          <span>MULTIPLAYER (ONLINE &amp; LOKAL)</span>
+          <span class="career-hero-badge">Up to 6 Pemain</span>
+        </button>
+
+        <div class="menu-grid">
+          <button id="btn-garage" type="button" class="arcade-btn btn-cyan">
+            <span class="btn-icon">🏎️</span> GARAGE
+          </button>
+          <button id="btn-tracks" type="button" class="arcade-btn btn-amber">
+            <span class="btn-icon">🗺️</span> TRACK SELECTION
+          </button>
+          <button id="btn-missions" type="button" class="arcade-btn btn-lime">
+            <span class="btn-icon">📋</span> MISI &amp; PROFIL
+            <span id="missions-badge" class="notif-dot hidden">1</span>
+          </button>
+          <button id="btn-timetrial" type="button" class="arcade-btn btn-cyan">
+            <span class="btn-icon">⏱️</span> TIME TRIAL
+          </button>
+          <button id="btn-settings" type="button" class="arcade-btn btn-slate">
+            <span class="btn-icon">⚙️</span> SETTINGS
+          </button>
+          <button id="btn-about" type="button" class="arcade-btn btn-slate">
+            <span class="btn-icon">ℹ️</span> ABOUT
+          </button>
+        </div>
+      </nav>
+
+      <footer class="menu-controls-hint">
+        <span><strong>PC:</strong> W/A/S/D atau Panah • <strong>Space:</strong> Drift • <strong>E:</strong> Power-Up • <strong>Esc:</strong> Pause</span>
+        <span><strong>Android:</strong> Tombol layar sentuh multi-touch + tombol Power-Up otomatis aktif</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================== CAREER & CHAMPIONSHIP ===================== -->
+  <section id="screen-career" class="ui-screen career-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-career-back" type="button" class="arcade-btn btn-small btn-slate">← MENU</button>
+      <div class="topbar-center">
+        <h2>CAREER &amp; CHAMPIONSHIP</h2>
+        <div id="career-xp-pill" class="star-pill">⭐ LV.1 • 0/200 XP</div>
+        <div class="star-pill">⚔️ <strong id="career-rivals-count">0/5</strong> Rival</div>
+        <div class="coin-pill coin-pill-sm">
+          <span class="coin-icon">🪙</span>
+          <strong id="career-coins">100</strong>
+        </div>
+      </div>
+      <button id="btn-career-garage" type="button" class="arcade-btn btn-small btn-cyan">🏎️ GARAGE</button>
+    </div>
+
+    <div class="career-body">
+      <!-- Resumable Active Championship Banner -->
+      <div id="career-resume-banner" class="panel-card career-resume-banner hidden">
+        <div class="resume-info">
+          <span class="resume-tag">🏆 KEJUARAAN BERLANGSUNG</span>
+          <strong id="career-resume-title">Sunset Lagoon — Rookie Cup (Balapan 2 / 3)</strong>
+          <small id="career-resume-meta">Peringkat Sementara: 1st • 10 Poin</small>
+        </div>
+        <div class="resume-actions">
+          <button id="btn-career-resume" type="button" class="arcade-btn btn-small btn-career">▶ LANJUTKAN</button>
+          <button id="btn-career-abandon" type="button" class="arcade-btn btn-small btn-slate">↺ BATAL</button>
+        </div>
+      </div>
+
+      <!-- Linear 5-Championship Progression Rail -->
+      <div id="career-region-rail" class="career-region-rail" aria-label="Daftar 5 Kejuaraan Wilayah"></div>
+
+      <!-- Selected Cup Details & Race Schedule -->
+      <div class="panel-card career-region-panel">
+        <div class="career-region-header">
+          <div>
+            <span id="career-region-diff" class="category-chip">Hard — Kejuaraan Pembuka</span>
+            <h3 id="career-region-title">Sunset Lagoon — Rookie Cup</h3>
+            <p id="career-region-summary" class="tagline"></p>
+            <div id="career-cup-requirement" class="cup-requirement">Syarat buka wilayah berikutnya: Finis minimal Peringkat 2</div>
+          </div>
+          <div class="career-boss-chip">
+            <span class="boss-label">CUP RIVAL &amp; HADIAH JUARA 1</span>
+            <strong id="career-region-boss">👑 Boss Marina</strong>
+            <div id="career-cup-reward-preview" class="cup-reward-preview">🪙 +200 Koin • ⭐ +180 XP</div>
+          </div>
+        </div>
+
+        <div class="points-rules-strip">
+          <span><strong>SISTEM POIN:</strong></span>
+          <span>P1: <b>10</b></span>
+          <span>P2: <b>8</b></span>
+          <span>P3: <b>6</b></span>
+          <span>P4: <b>4</b></span>
+          <span>P5: <b>2</b></span>
+          <span>P6–8: <b>0</b></span>
+        </div>
+
+        <div id="career-event-list" class="career-event-list"></div>
+
+        <div class="cup-start-row">
+          <button id="btn-start-boss" type="button" class="arcade-btn btn-battle cup-boss-btn">⚔️ BOSS RACE VS BLAZE</button>
+          <button id="btn-start-cup" type="button" class="arcade-btn btn-career cup-start-btn">🏁 MULAI KEJUARAAN</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MISSIONS, ACHIEVEMENTS & PROFILE ===================== -->
+  <section id="screen-missions" class="ui-screen tracks-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-missions-back" type="button" class="arcade-btn btn-small btn-slate">← MENU</button>
+      <div class="topbar-center">
+        <h2>PROFIL, MISI &amp; ACHIEVEMENT</h2>
+        <div class="coin-pill coin-pill-sm">
+          <span class="coin-icon">🪙</span>
+          <strong id="missions-coins">100</strong>
+        </div>
+      </div>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <div class="panel-center-scroll">
+      <div class="missions-layout">
+        <!-- Driver Level & Lifetime Stats -->
+        <div class="panel-card profile-card">
+          <div class="profile-head">
+            <div>
+              <span class="section-label">LEVEL PEMBALAP</span>
+              <h3 id="profile-level-title">LEVEL 1 — ROOKIE RACER</h3>
+            </div>
+            <strong id="profile-xp-text" class="mono">0 / 200 XP</strong>
+          </div>
+          <div class="stat-track profile-xp-track">
+            <div id="profile-xp-bar" class="stat-fill fill-amber" style="width:0%"></div>
+          </div>
+
+          <div class="profile-stats-grid">
+            <div class="pstat-box"><span>TOTAL BALAPAN</span><strong id="pstat-races">0</strong></div>
+            <div class="pstat-box"><span>KEMENANGAN</span><strong id="pstat-wins">0</strong></div>
+            <div class="pstat-box"><span>POWER-UP DIPAKAI</span><strong id="pstat-powerups">0</strong></div>
+            <div class="pstat-box"><span>KOIN LINTASAN</span><strong id="pstat-coins">0</strong></div>
+            <div class="pstat-box"><span>RIVAL DIKALAHKAN</span><strong id="pstat-rivals">0 / 5</strong></div>
+            <div class="pstat-box"><span>TIME TRIAL</span><strong id="pstat-timetrials">0</strong></div>
+          </div>
+        </div>
+
+        <!-- Daily Missions -->
+        <div class="panel-card missions-section-card">
+          <div class="missions-section-head">
+            <h3>📅 MISI HARIAN</h3>
+            <span id="daily-date-label" class="category-chip">Hari Ini</span>
+          </div>
+          <div id="daily-mission-list" class="mission-list"></div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="panel-card missions-section-card">
+          <div class="missions-section-head">
+            <h3>🏅 ACHIEVEMENT</h3>
+            <span id="ach-count-label" class="category-chip">0 / 8</span>
+          </div>
+          <div id="achievement-list" class="mission-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GARAGE ===================== -->
+  <section id="screen-garage" class="ui-screen garage-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-garage-back" type="button" class="arcade-btn btn-small btn-slate">← KEMBALI</button>
+      <div class="topbar-center">
+        <h2>GARAGE KART</h2>
+        <div class="coin-pill coin-pill-sm">
+          <span class="coin-icon">🪙</span>
+          <strong id="garage-coins">100</strong>
+        </div>
+      </div>
+      <button id="btn-garage-race" type="button" class="arcade-btn btn-small btn-primary">BALAPAN 🏁</button>
+    </div>
+
+    <div class="garage-layout">
+      <div class="garage-stage-bottom">
+        <div class="garage-preview-controls">
+          <button id="btn-garage-rot-left" type="button" class="rot-btn" aria-label="Putar Kart Kiri">⟲</button>
+          <span class="rot-hint">Geser / Putar 3D</span>
+          <button id="btn-garage-rot-right" type="button" class="rot-btn" aria-label="Putar Kart Kanan">⟳</button>
+        </div>
+        <div id="garage-tod-pills" class="garage-tod-bar" aria-label="Preview Waktu Garage">
+          <button type="button" class="garage-tod-pill" data-tod="morning">🌅 Pagi</button>
+          <button type="button" class="garage-tod-pill" data-tod="noon">☀️ Siang</button>
+          <button type="button" class="garage-tod-pill" data-tod="sunset">🌇 Sore</button>
+          <button type="button" class="garage-tod-pill" data-tod="night">🌙 Malam</button>
+        </div>
+      </div>
+
+      <aside class="panel-card garage-panel">
+        <div class="garage-header">
+          <div class="garage-title-row">
+            <h3 id="garage-kart-name">Coral Dasher</h3>
+            <span id="garage-kart-category" class="category-chip">Balanced Kart</span>
+          </div>
+          <span id="garage-kart-driver" class="driver-chip">Pembalap: Kai</span>
+          <p id="garage-kart-tagline" class="tagline">Lincah & seimbang di segala lintasan.</p>
+        </div>
+
+        <div class="stats-block">
+          <div class="stat-row stat-row-num">
+            <span>Top Speed</span>
+            <div class="stat-track"><div id="stat-speed" class="stat-fill fill-coral"></div></div>
+            <small id="stat-val-speed" class="stat-num">78</small>
+          </div>
+          <div class="stat-row stat-row-num">
+            <span>Acceleration</span>
+            <div class="stat-track"><div id="stat-accel" class="stat-fill fill-amber"></div></div>
+            <small id="stat-val-accel" class="stat-num">80</small>
+          </div>
+          <div class="stat-row stat-row-num">
+            <span>Handling</span>
+            <div class="stat-track"><div id="stat-handling" class="stat-fill fill-cyan"></div></div>
+            <small id="stat-val-handling" class="stat-num">82</small>
+          </div>
+          <div class="stat-row stat-row-num">
+            <span>Drift</span>
+            <div class="stat-track"><div id="stat-drift" class="stat-fill fill-lime"></div></div>
+            <small id="stat-val-drift" class="stat-num">80</small>
+          </div>
+          <div class="stat-row stat-row-num">
+            <span>Durability</span>
+            <div class="stat-track"><div id="stat-durability" class="stat-fill fill-violet"></div></div>
+            <small id="stat-val-durability" class="stat-num">76</small>
+          </div>
+        </div>
+
+        <div class="garage-action-wrap">
+          <div id="garage-unlock-req" class="garage-unlock-req hidden"></div>
+          <button id="btn-garage-action" type="button" class="arcade-btn btn-small btn-cyan garage-action-btn">✓ SEDANG DIGUNAKAN</button>
+          <div id="garage-feedback" class="garage-feedback"></div>
+        </div>
+
+        <div class="garage-section">
+          <label class="section-label">UPGRADE KENDARAAN (MESIN, TURBO, BAN, HANDLING, DURABILITY)</label>
+          <div id="garage-upgrade-list" class="upgrade-list"></div>
+        </div>
+
+        <div class="garage-section">
+          <label class="section-label">SKIN BODI KART</label>
+          <div id="garage-skin-list" class="skin-list"></div>
+        </div>
+
+        <div class="garage-section">
+          <label class="section-label">KOLEKSI KART (8 KENDARAAN)</label>
+          <div id="garage-kart-list" class="kart-list"></div>
+        </div>
+
+        <div class="garage-section">
+          <label class="section-label">WARNA CAT BODI</label>
+          <div id="garage-paint-list" class="paint-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== TRACK SELECTION ===================== -->
+  <section id="screen-tracks" class="ui-screen tracks-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-tracks-back" type="button" class="arcade-btn btn-small btn-slate">← KEMBALI</button>
+      <div class="topbar-center">
+        <h2>PILIH LINTASAN</h2>
+        <div class="coin-pill coin-pill-sm">
+          <span class="coin-icon">🪙</span>
+          <strong id="tracks-coins">100</strong>
+        </div>
+      </div>
+      <button id="btn-tracks-race" type="button" class="arcade-btn btn-small btn-primary">MULAI BALAP 🏁</button>
+    </div>
+
+    <div class="panel-center-scroll">
+      <!-- SELECT TIME OF DAY Panel (integrated with Track Selection & live 3D preview!) -->
+      <section class="panel-card tod-panel" aria-label="Pilih Waktu Balapan">
+        <div class="tod-panel-head">
+          <div>
+            <h3>🌤️ SELECT TIME OF DAY — PILIH WAKTU BALAPAN</h3>
+            <p class="tod-panel-sub">Pilih suasana langit &amp; pencahayaan 3D sebelum balapan dimulai (otomatis tersinkronisasi untuk semua pemain)</p>
+          </div>
+          <span id="tod-active-badge" class="tod-active-badge">☀️ Siang Hari</span>
+        </div>
+        <div id="tod-card-grid" class="tod-grid"></div>
+      </section>
+
+      <div id="track-card-grid" class="track-card-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <section id="screen-settings" class="ui-screen settings-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-settings-back" type="button" class="arcade-btn btn-small btn-slate">← KEMBALI</button>
+      <h2>PENGATURAN</h2>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <div class="panel-center-scroll">
+      <div class="panel-card settings-card">
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Kualitas Grafis</strong>
+            <small>Low (hemat), Medium (seimbang), High (tajam), Ultra (terbaik)</small>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="quality" data-value="low">Low</button>
+            <button type="button" class="seg-btn" data-setting="quality" data-value="medium">Medium</button>
+            <button type="button" class="seg-btn" data-setting="quality" data-value="high">High</button>
+            <button type="button" class="seg-btn" data-setting="quality" data-value="ultra">Ultra</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Resolusi Render</strong>
+            <small>Atur skala resolusi WebGL untuk ketajaman vs FPS optimal</small>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="renderScale" data-value="auto">Auto</button>
+            <button type="button" class="seg-btn" data-setting="renderScale" data-value="0.75">75%</button>
+            <button type="button" class="seg-btn" data-setting="renderScale" data-value="1.0">100%</button>
+            <button type="button" class="seg-btn" data-setting="renderScale" data-value="1.25">125%</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Efek Motion Blur Ringan</strong>
+            <small>Garis kecepatan halus di tepi layar saat turbo (opsional, tidak mengganggu pandangan)</small>
+          </div>
+          <label class="switch">
+            <input id="setting-motionblur-toggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Jumlah Lap</strong>
+            <small>Tentukan panjang balapan per sirkuit</small>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="laps" data-value="2">2 Lap</button>
+            <button type="button" class="seg-btn" data-setting="laps" data-value="3">3 Lap</button>
+            <button type="button" class="seg-btn" data-setting="laps" data-value="5">5 Lap</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Tingkat Kesulitan AI</strong>
+            <small>Mengatur kecepatan, drift & kecerdasan power-up 3 lawan AI</small>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="difficulty" data-value="easy">Mudah</button>
+            <button type="button" class="seg-btn" data-setting="difficulty" data-value="normal">Normal</button>
+            <button type="button" class="seg-btn" data-setting="difficulty" data-value="hard">Sulit</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Kontrol Sentuh Android</strong>
+            <small>Otomatis muncul di HP, atau paksa tampil untuk uji coba</small>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="touchControls" data-value="auto">Auto</button>
+            <button type="button" class="seg-btn" data-setting="touchControls" data-value="always">Tampilkan</button>
+            <button type="button" class="seg-btn" data-setting="touchControls" data-value="hidden">Sembunyikan</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Efek Suara &amp; Mesin</strong>
+            <small>Audio sintetis Web Audio (mesin, drift, power-up, tabrakan kartun, hadiah)</small>
+          </div>
+          <label class="switch">
+            <input id="setting-sound-toggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Musik Menu Arcade</strong>
+            <small>Musik latar ceria di menu utama, garage, dan peta kejuaraan</small>
+          </div>
+          <label class="switch">
+            <input id="setting-music-toggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Volume Audio (<span id="setting-volume-value">65%</span>)</strong>
+          </div>
+          <input id="setting-volume-slider" type="range" min="0" max="100" value="65" class="range-input" />
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-label">
+            <strong>Mode Layar Penuh (Fullscreen)</strong>
+            <small>Tekan tombol ini atau F11 / Alt+Enter kapan saja</small>
+          </div>
+          <button id="btn-toggle-fullscreen" type="button" class="arcade-btn btn-small btn-cyan">🖥️ FULLSCREEN</button>
+        </div>
+
+        <div class="setting-item setting-danger-row">
+          <div class="setting-label">
+            <strong>Reset Data &amp; Progres</strong>
+            <small>Hapus permanen koin, level, kejuaraan, rival, misi, upgrade, dan unlock di browser ini</small>
+          </div>
+          <button id="btn-reset-progress" type="button" class="arcade-btn btn-small btn-danger">🗑️ RESET PROGRES</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT ===================== -->
+  <section id="screen-about" class="ui-screen about-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-about-back" type="button" class="arcade-btn btn-small btn-slate">← KEMBALI</button>
+      <h2>TENTANG GAME</h2>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <div class="panel-center-scroll">
+      <div class="panel-card about-card">
+        <h3>FRONTIER KART RACING</h3>
+        <p>
+          Game balap kart arcade 3D bergaya kartun low-poly yang dibangun dari awal dengan
+          <strong>HTML5</strong>, <strong>CSS3</strong>, <strong>JavaScript Modular</strong>,
+          <strong>Three.js</strong>, dan <strong>WebGL</strong>. Nikmati 5 Wilayah Kejuaraan linear,
+          6 lintasan dinamis dengan shortcut rahasia &amp; rintangan bergerak, 5 Boss Rival berkarakter,
+          8 kart orisinal dengan 5 skin &amp; 5 komponen upgrade, Battle Racing 6 Power-Up, Time Trial,
+          serta Misi Harian &amp; Achievement dengan penyimpanan lokal otomatis!
+        </p>
+
+        <div class="about-grid">
+          <div class="about-box">
+            <h4>💻 Kontrol Laptop / PC</h4>
+            <ul>
+              <li><strong>W / ↑</strong> : Gas (Akselerasi)</li>
+              <li><strong>S / ↓</strong> : Rem / Mundur</li>
+              <li><strong>A / ←</strong> : Belok Kiri</li>
+              <li><strong>D / →</strong> : Belok Kanan</li>
+              <li><strong>Space / Shift</strong> : Drift (+ Mini-Turbo Boost!)</li>
+              <li><strong>E / Q</strong> : Gunakan Power-Up</li>
+              <li><strong>Esc / P</strong> : Pause Balapan</li>
+            </ul>
+          </div>
+
+          <div class="about-box">
+            <h4>📱 Kontrol Android</h4>
+            <ul>
+              <li><strong>◀ / ▶</strong> (Kiri bawah): Belok Kiri & Kanan</li>
+              <li><strong>⚡ ITEM</strong> : Gunakan Power-Up aktif</li>
+              <li><strong>GAS / REM / DRIFT</strong> (Kanan bawah)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="about-tech">
+          <strong>6 Power-Up Battle:</strong> 🚀 Turbo Boost • 🫧 Bubble Shield • 🎨 Paint Splash • ⚪ Foam Launcher • 🍌 Banana Trap • 🧲 Magnet Coin. Kumpulkan koin dari balapan untuk membuka seluruh 8 kart dan 6 lintasan!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MULTIPLAYER HUB (ONLINE WSS & LOCAL LAN) ===================== -->
+  <section id="screen-mp-hub" class="ui-screen tracks-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-mp-hub-back" type="button" class="arcade-btn btn-small btn-slate">← MENU</button>
+      <div class="topbar-center">
+        <h2>🌐 MULTIPLAYER (UP TO 6 PEMAIN)</h2>
+      </div>
+      <button id="btn-mp-hub-garage" type="button" class="arcade-btn btn-small btn-cyan">🏎️ GARAGE</button>
+    </div>
+
+    <div class="panel-center-scroll">
+      <div class="mp-hub-body">
+        <div class="panel-card mp-profile-bar">
+          <div class="mp-field-inline">
+            <label for="mp-nickname">NAMA PEMBALAP</label>
+            <input id="mp-nickname" type="text" maxlength="16" class="mp-input" placeholder="PLAYER" value="PLAYER" />
+          </div>
+          <div class="mp-field-inline">
+            <span class="category-chip">🏎️ Kart Aktif: <strong id="mp-hub-kart-label">Coral Dasher</strong></span>
+          </div>
+        </div>
+
+        <div id="mp-hub-status" class="mp-status-bar">Pilih Online Multiplayer (WSS) atau Local Multiplayer (Wi-Fi / Hotspot — tanpa internet).</div>
+
+        <div class="mp-hub-grid">
+          <!-- ONLINE MULTIPLAYER (WSS) -->
+          <div class="panel-card mp-mode-card">
+            <h3>🌍 ONLINE MULTIPLAYER (WSS)</h3>
+            <p class="mp-mode-desc">
+              Bermain lintas jaringan (Windows, Browser Laptop, Android Browser &amp; Android APK) hingga 6 pemain via WebSocket aman (WSS).
+            </p>
+            <div class="mp-config-row">
+              <label for="mp-online-url">ALAMAT SERVER ONLINE (WSS)</label>
+              <input id="mp-online-url" type="text" class="mp-input" placeholder="wss://frontier-kart-mp.fly.dev" />
+            </div>
+            <button id="btn-mp-online-create" type="button" class="arcade-btn btn-small btn-primary">➕ BUAT ROOM ONLINE (HOST)</button>
+            <div class="mp-action-row">
+              <input id="mp-online-code" type="text" maxlength="6" class="mp-input mp-input-code" placeholder="KODE ROOM" />
+              <button id="btn-mp-online-join" type="button" class="arcade-btn btn-small btn-cyan">🚪 GABUNG ROOM</button>
+            </div>
+          </div>
+
+          <!-- LOCAL MULTIPLAYER (WI-FI / HOTSPOT — ZERO INTERNET) -->
+          <div class="panel-card mp-mode-card">
+            <h3>📶 LOCAL MULTIPLAYER (WI-FI / HOTSPOT)</h3>
+            <p class="mp-mode-desc">
+              Main bareng 100% offline di Wi-Fi atau Hotspot yang sama! Laptop Electron jadi Host Server; laptop lain &amp; Android langsung gabung.
+            </p>
+
+            <div id="mp-local-electron-host" class="mp-action-row">
+              <button id="btn-mp-local-host" type="button" class="arcade-btn btn-small btn-career">📡 JALANKAN LOCAL HOST &amp; BUAT ROOM</button>
+              <button id="btn-mp-local-stop" type="button" class="arcade-btn btn-small btn-danger hidden">⏹ STOP</button>
+            </div>
+            <div id="mp-local-non-electron-hint" class="mp-lan-box hidden">
+              <div>💡 <strong>Mode Client (Browser / Android):</strong> Untuk membuat Local Host, jalankan game di Laptop Windows Electron lalu gabung menggunakan alamat IP &amp; Kode Room di bawah!</div>
+            </div>
+            <div id="mp-lan-info-box" class="mp-lan-box hidden"></div>
+
+            <div class="mp-config-row">
+              <label for="mp-local-host">ALAMAT HOST LOKAL (IP:PORT)</label>
+              <input id="mp-local-host" type="text" class="mp-input" placeholder="192.168.1.10:8765" />
+            </div>
+            <div class="mp-action-row">
+              <input id="mp-local-code" type="text" maxlength="6" class="mp-input mp-input-code" placeholder="KODE ROOM" />
+              <button id="btn-mp-local-join" type="button" class="arcade-btn btn-small btn-lime">🔗 GABUNG LOCAL ROOM</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MULTIPLAYER 6-PLAYER LOBBY ===================== -->
+  <section id="screen-mp-lobby" class="ui-screen tracks-screen hidden">
+    <div class="screen-topbar">
+      <button id="btn-mp-leave" type="button" class="arcade-btn btn-small btn-slate">← KELUAR ROOM</button>
+      <div class="topbar-center">
+        <span id="mp-lobby-mode-badge" class="category-chip">📶 LOCAL LAN</span>
+        <button id="mp-lobby-code" type="button" class="mp-code-pill" title="Klik untuk salin kode room">KODE: ------</button>
+        <span id="mp-lobby-player-count" class="star-pill">1 / 6 PEMAIN</span>
+      </div>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <div class="panel-center-scroll">
+      <div class="mp-lobby-body">
+        <div id="mp-lobby-lan-bar" class="mp-lan-box hidden"></div>
+        <div id="mp-lobby-status" class="mp-status-bar">Menunggu pemain...</div>
+
+        <div class="mp-lobby-grid">
+          <!-- 6-Player Roster -->
+          <div class="panel-card mp-roster-panel">
+            <h3>🏁 DAFTAR PEMBALAP (MAKS. 6 PEMAIN)</h3>
+            <div id="mp-player-slots" class="mp-slots-list"></div>
+          </div>
+
+          <!-- Host Race & Time of Day Configuration -->
+          <div class="panel-card mp-config-panel">
+            <h3>⚙️ PENGATURAN BALAPAN (HOST)</h3>
+
+            <div class="mp-config-row">
+              <label for="mp-cfg-track">LINTASAN BALAPAN</label>
+              <select id="mp-cfg-track" class="mp-select"></select>
+            </div>
+
+            <div class="mp-config-row">
+              <label>WAKTU BALAPAN (TERSINKRONISASI KE SEMUA PEMAIN)</label>
+              <div class="mp-tod-row">
+                <button type="button" class="mp-tod-btn" data-tod="morning">🌅 Pagi</button>
+                <button type="button" class="mp-tod-btn active" data-tod="noon">☀️ Siang</button>
+                <button type="button" class="mp-tod-btn" data-tod="sunset">🌇 Sore</button>
+                <button type="button" class="mp-tod-btn" data-tod="night">🌙 Malam</button>
+              </div>
+            </div>
+
+            <div class="mp-config-row">
+              <label for="mp-cfg-laps">JUMLAH LAP</label>
+              <select id="mp-cfg-laps" class="mp-select">
+                <option value="2">2 Lap (Cepat)</option>
+                <option value="3" selected>3 Lap (Standar)</option>
+                <option value="4">4 Lap (Menantang)</option>
+                <option value="5">5 Lap (Maraton)</option>
+              </select>
+            </div>
+
+            <div class="mp-toggles">
+              <label class="mp-check-label">
+                <input id="mp-cfg-battle" type="checkbox" />
+                <span>⚡ Battle Mode (Kotak Power-Up Ekstra)</span>
+              </label>
+              <label class="mp-check-label">
+                <input id="mp-cfg-balanced" type="checkbox" checked />
+                <span>⚖️ Balanced Kart Stats (Fair Play Multiplayer)</span>
+              </label>
+              <label class="mp-check-label">
+                <input id="mp-cfg-bots" type="checkbox" checked />
+                <span>🤖 Isi Slot Kosong dengan AI Bot hingga 6 Kart</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card mp-lobby-footer">
+          <div class="mp-field-inline">
+            <label for="mp-lobby-kart-select">PILIH KART KAMU</label>
+            <select id="mp-lobby-kart-select" class="mp-select"></select>
+          </div>
+          <div class="mp-action-row">
+            <button id="btn-mp-ready" type="button" class="arcade-btn btn-small btn-lime hidden">✅ SIAP BALAP (READY)</button>
+            <button id="btn-mp-start" type="button" class="arcade-btn btn-small btn-primary">🏁 MULAI BALAPAN (6 SLOT)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== IN-RACE HUD ===================== -->
+  <section id="hud-layer" class="hud-layer hidden" aria-live="polite">
+    <!-- Optional Lightweight High-Speed Motion Blur & Volcano Heat Shimmer (zero center obstruction!) -->
+    <div id="fx-motion-blur" class="fx-overlay fx-motion-blur" aria-hidden="true"></div>
+    <div id="fx-heat-shimmer" class="fx-overlay fx-heat-shimmer" aria-hidden="true"></div>
+
+    <!-- Cartoon Paint Splash Overlay (non-blocking visual gag!) -->
+    <div id="hud-paint-overlay" class="hud-paint-overlay hidden" aria-hidden="true">
+      <div class="paint-blob blob-1"></div>
+      <div class="paint-blob blob-2"></div>
+      <div class="paint-blob blob-3"></div>
+      <div class="paint-blob blob-4"></div>
+    </div>
+
+    <!-- Top HUD Bar -->
+    <div class="hud-top">
+      <div class="hud-left-cluster">
+        <div class="hud-card hud-pos-card">
+          <span class="hud-label">POSISI</span>
+          <strong id="hud-pos-value" class="hud-pos-value" data-rank="4">4th</strong>
+          <span id="hud-pos-total" class="hud-sub">/ 4</span>
+        </div>
+
+        <div class="hud-card hud-lap-card">
+          <span class="hud-label">LAP</span>
+          <strong id="hud-lap-value" class="hud-lap-value">1 / 3</strong>
+        </div>
+
+        <div class="hud-card hud-time-card">
+          <span class="hud-label">WAKTU</span>
+          <strong id="hud-time-value" class="hud-time-value mono">00:00.00</strong>
+        </div>
+
+        <div class="hud-card hud-coin-card">
+          <span class="hud-label">KOIN</span>
+          <strong class="hud-coin-readout">🪙 <span id="hud-coins-value">0</span></strong>
+        </div>
+
+        <div id="hud-mode-badge" class="hud-mode-badge hidden">⚡ BATTLE</div>
+        <div id="hud-mp-ping" class="hud-mp-ping hidden">📶 0 ms</div>
+      </div>
+
+      <div id="hud-mp-reconnect" class="hud-mp-reconnect hidden">⚠️ Koneksi terputus — menyambung ulang...</div>
+
+      <!-- Held Power-Up Slot (clickable on desktop or press E) -->
+      <div class="hud-center-cluster">
+        <button id="hud-powerup-slot" type="button" class="hud-powerup-slot" title="Tekan E untuk memakai Power-Up">
+          <span id="hud-powerup-icon" class="powerup-icon">—</span>
+          <div class="powerup-meta">
+            <span id="hud-powerup-name" class="powerup-name">KOSONG</span>
+            <span class="powerup-key">[E] PAKAI</span>
+          </div>
+        </button>
+        <div id="hud-status-pills" class="hud-status-pills"></div>
+      </div>
+
+      <div class="hud-right-cluster">
+        <canvas id="hud-minimap" class="hud-minimap" width="144" height="144" aria-label="Peta Lintasan"></canvas>
+        <button id="btn-pause" type="button" class="hud-pause-btn" aria-label="Pause Game">⏸</button>
+      </div>
+    </div>
+
+    <!-- Center Announcements & Battle Feed -->
+    <div id="hud-battle-toast" class="hud-battle-toast hidden"></div>
+    <div id="hud-countdown" class="hud-countdown hidden">3</div>
+    <div id="hud-lap-banner" class="hud-lap-banner hidden">LAP 2 / 3</div>
+    <div id="hud-wrong-way" class="hud-wrong-way hidden">⚠️ SALAH ARAH! PUTAR BALIK</div>
+
+    <!-- Bottom Speedometer -->
+    <div class="hud-bottom-center">
+      <div id="hud-boost-badge" class="hud-boost-badge hidden">TURBO BOOST!</div>
+      <div class="hud-speed-card">
+        <div class="speed-readout">
+          <strong id="hud-speed-value">0</strong>
+          <span>KM/H</span>
+        </div>
+        <div class="speed-bar-bg">
+          <div id="hud-speed-bar" class="speed-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Android Multi-Touch Controls (+ Dedicated Power-Up Button) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left-col">
+        <button id="btn-touch-powerup" type="button" class="touch-btn touch-powerup" aria-label="Gunakan Power-Up">
+          <span id="touch-powerup-icon">⚡</span>
+          <small>ITEM</small>
+        </button>
+        <div class="touch-group touch-left-group">
+          <button id="btn-touch-left" type="button" class="touch-btn touch-steer" aria-label="Belok Kiri">◀</button>
+          <button id="btn-touch-right" type="button" class="touch-btn touch-steer" aria-label="Belok Kanan">▶</button>
+        </div>
+      </div>
+
+      <div class="touch-group touch-right-group">
+        <div class="touch-secondary-col">
+          <button id="btn-touch-drift" type="button" class="touch-btn touch-drift" aria-label="Drift">DRIFT</button>
+          <button id="btn-touch-brake" type="button" class="touch-btn touch-brake" aria-label="Rem">REM</button>
+        </div>
+        <button id="btn-touch-gas" type="button" class="touch-btn touch-gas" aria-label="Gas">GAS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RIVAL INTRODUCTION / BOSS PRE-RACE OVERLAY ===================== -->
+  <div id="overlay-rival-intro" class="modal-overlay hidden">
+    <div class="panel-card results-card rival-intro-card">
+      <div id="rival-intro-badge" class="results-badge">⚔️ BOSS RACE CHALLENGE</div>
+      <div id="rival-intro-icon" class="cup-trophy-hero">🔥</div>
+      <h2 id="rival-intro-name" class="rival-intro-name">BLAZE</h2>
+      <div id="rival-intro-title" class="results-track">Raja Kecepatan Pesisir • Tide Breaker</div>
+      <p id="rival-intro-quote" class="rival-quote">"Kalau bisa tancap gas penuh, buat apa mengerem?"</p>
+      <div id="rival-intro-specialty" class="rival-specialty">Agresif &amp; Cepat — memburu Boost Pad dan menyalip tanpa ragu.</div>
+
+      <div class="stats-block rival-stats-block">
+        <div class="stat-row">
+          <span>Top Speed</span>
+          <div class="stat-track"><div id="rival-stat-speed" class="stat-fill fill-coral"></div></div>
+        </div>
+        <div class="stat-row">
+          <span>Acceleration</span>
+          <div class="stat-track"><div id="rival-stat-accel" class="stat-fill fill-amber"></div></div>
+        </div>
+        <div class="stat-row">
+          <span>Handling</span>
+          <div class="stat-track"><div id="rival-stat-handling" class="stat-fill fill-cyan"></div></div>
+        </div>
+        <div class="stat-row">
+          <span>Drift</span>
+          <div class="stat-track"><div id="rival-stat-drift" class="stat-fill fill-lime"></div></div>
+        </div>
+        <div class="stat-row">
+          <span>Durability</span>
+          <div class="stat-track"><div id="rival-stat-durability" class="stat-fill fill-violet"></div></div>
+        </div>
+      </div>
+
+      <div class="results-coin-banner rival-reward-bar">
+        <div>
+          <span class="coin-banner-label">HADIAH MENGALAHKAN RIVAL</span>
+          <div id="rival-intro-reward" class="coin-banner-val"><strong>+180 🪙 • +160 XP</strong></div>
+        </div>
+        <div class="coin-banner-total">
+          <span class="coin-banner-label">STATUS</span>
+          <strong id="rival-intro-status">⚔️ BELUM KALAH</strong>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button id="btn-rival-cancel" type="button" class="arcade-btn btn-slate">← KEMBALI</button>
+        <button id="btn-rival-go" type="button" class="arcade-btn btn-career">🏁 MULAI BALAPAN!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE OVERLAY ===================== -->
+  <div id="overlay-pause" class="modal-overlay hidden">
+    <div class="panel-card modal-card">
+      <h2>BALAPAN DIJEDA</h2>
+      <p class="modal-sub">Ambil napas sejenak sebelum tancap gas lagi!</p>
+      <div class="modal-actions">
+        <button id="btn-resume" type="button" class="arcade-btn btn-primary">▶ LANJUTKAN</button>
+        <button id="btn-restart-pause" type="button" class="arcade-btn btn-amber">🔄 ULANGI BALAPAN</button>
+        <button id="btn-menu-pause" type="button" class="arcade-btn btn-slate">🏠 MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RACE RESULTS OVERLAY ===================== -->
+  <div id="overlay-results" class="modal-overlay hidden">
+    <div class="panel-card results-card">
+      <div class="results-badge">🏁 FINISH!</div>
+      <div id="results-position" class="results-rank" data-rank="1">1st</div>
+      <h2 id="results-title">JUARA 1! LUAR BIASA!</h2>
+      <div id="results-track-name" class="results-track">Sunset Lagoon</div>
+
+      <!-- Animated 3-Step Podium Stage -->
+      <div id="results-podium" class="podium-stage hidden" aria-label="Podium Pemenang"></div>
+
+      <div id="results-career-banner" class="results-career-banner hidden">
+        <div id="results-career-status" class="career-res-status">🏆 +10 POIN KEJUARAAN!</div>
+        <div id="results-career-stars" class="career-res-sub">Total Poin: 10 • Peringkat Klasemen: 1st</div>
+        <div class="cup-standings-wrap">
+          <div class="cup-standings-title">KLASEMEN KEJUARAAN SEMENTARA</div>
+          <table class="standings-table cup-mini-table">
+            <thead>
+              <tr>
+                <th>POS</th>
+                <th>PEMBALAP</th>
+                <th>+POIN</th>
+                <th>TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="results-cup-standings-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="results-coin-banner">
+        <div>
+          <span class="coin-banner-label">HADIAH KOIN</span>
+          <div id="results-coin-reward" class="coin-banner-val"><strong>+120 🪙</strong></div>
+        </div>
+        <div class="coin-banner-total">
+          <span class="coin-banner-label">TOTAL SALDO</span>
+          <strong id="results-total-coins">220 🪙</strong>
+        </div>
+      </div>
+
+      <div class="results-stats-row">
+        <div class="result-stat-box">
+          <span>TOTAL WAKTU</span>
+          <strong id="results-total-time" class="mono">00:00.00</strong>
+        </div>
+        <div class="result-stat-box">
+          <span>LAP TERCEPAT</span>
+          <strong id="results-best-lap" class="mono">00:00.00</strong>
+        </div>
+      </div>
+
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>POS</th>
+            <th>PEMBALAP</th>
+            <th>KART</th>
+            <th>WAKTU</th>
+          </tr>
+        </thead>
+        <tbody id="results-standings-body"></tbody>
+      </table>
+
+      <div class="results-actions">
+        <button id="btn-next-career" type="button" class="arcade-btn btn-career hidden">▶ BALAPAN BERIKUTNYA</button>
+        <button id="btn-race-again" type="button" class="arcade-btn btn-primary">🔄 RACE AGAIN</button>
+        <button id="btn-results-menu" type="button" class="arcade-btn btn-slate">🏠 MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CHAMPIONSHIP VICTORY / COMPLETE OVERLAY ===================== -->
+  <div id="overlay-cup-complete" class="modal-overlay hidden">
+    <div class="panel-card results-card cup-complete-card">
+      <div class="results-badge">🏆 HASIL KEJUARAAN</div>
+      <div id="cup-complete-trophy" class="cup-trophy-hero">🥇</div>
+      <div id="cup-complete-rank" class="results-rank" data-rank="1">JUARA 1!</div>
+      <h2 id="cup-complete-title">Sunset Lagoon — Rookie Cup</h2>
+      <div id="cup-complete-status" class="cup-complete-status">Kejuaraan berhasil diselesaikan!</div>
+      <div id="cup-complete-unlock" class="career-res-unlock hidden"></div>
+
+      <!-- Animated Championship Podium Stage -->
+      <div id="cup-podium" class="podium-stage hidden" aria-label="Podium Kejuaraan"></div>
+
+      <div class="results-coin-banner">
+        <div>
+          <span class="coin-banner-label">HADIAH KEJUARAAN</span>
+          <div id="cup-complete-rewards" class="coin-banner-val"><strong>+200 🪙 • +180 XP</strong></div>
+        </div>
+        <div class="coin-banner-total">
+          <span class="coin-banner-label">LEVEL &amp; SALDO</span>
+          <strong id="cup-complete-totals">LV.1 • 300 🪙</strong>
+        </div>
+      </div>
+
+      <div class="cup-standings-title">KLASEMEN AKHIR KEJUARAAN</div>
+      <table class="standings-table">
+        <thead>
+          <tr>
+            <th>POS</th>
+            <th>PEMBALAP</th>
+            <th>KART</th>
+            <th>MENANG</th>
+            <th>POIN</th>
+          </tr>
+        </thead>
+        <tbody id="cup-complete-standings-body"></tbody>
+      </table>
+
+      <div class="results-actions cup-complete-actions">
+        <button id="btn-cup-next" type="button" class="arcade-btn btn-career hidden">▶ KEJUARAAN BERIKUTNYA</button>
+        <button id="btn-cup-retry" type="button" class="arcade-btn btn-primary">🔄 ULANGI CUP</button>
+        <button id="btn-cup-map" type="button" class="arcade-btn btn-cyan">🗺️ CAREER MAP</button>
+        <button id="btn-cup-menu" type="button" class="arcade-btn btn-slate">🏠 MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RESET PROGRESS CONFIRMATION MODAL ===================== -->
+  <div id="overlay-confirm-reset" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title">
+    <div class="panel-card modal-card confirm-reset-card">
+      <div class="confirm-reset-icon">⚠️</div>
+      <h2 id="confirm-reset-title">RESET SEMUA PROGRES?</h2>
+      <p class="modal-sub">
+        Tindakan ini akan menghapus <strong>Koin, Level &amp; XP, Kejuaraan, Kemenangan Rival, Misi, Achievement, Upgrade Kart, Skin, serta Kendaraan &amp; Lintasan</strong> yang telah dibuka dan tidak dapat dibatalkan.
+      </p>
+      <div class="modal-actions confirm-reset-actions">
+        <button id="btn-reset-cancel" type="button" class="arcade-btn btn-slate">← BATAL</button>
+        <button id="btn-reset-confirm" type="button" class="arcade-btn btn-danger">🗑️ YA, HAPUS SEMUA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Celebratory Confetti Particle Layer (non-blocking visual celebration) -->
+  <div id="confetti-layer" class="confetti-layer hidden" aria-hidden="true"></div>
+
+  <!-- Three.js r147 UMD — Bundled Locally for 100% Offline Play (Electron Desktop + file:// + localhost) -->
+  <script src="vendor/three.min.js"></script>
+  <script>
+    if (typeof window.THREE === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Modular Game Scripts (Classic IIFE namespace window.FKR — zero CORS errors on file://) -->
+  <script src="src/config.js"></script>
+  <script src="src/timeofday.js"></script>
+  <script src="src/progression.js"></script>
+  <script src="src/rivals.js"></script>
+  <script src="src/career.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/controls.js"></script>
+  <script src="src/environment.js"></script>
+  <script src="src/track.js"></script>
+  <script src="src/vehicle.js"></script>
+  <script src="src/powerups.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/network.js"></script>
+  <script src="src/remoteVehicle.js"></script>
+  <script src="src/mpLobby.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

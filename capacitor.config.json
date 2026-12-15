@@ -1,0 +1,15 @@
+{
+  "appId": "com.frontierkart.racing",
+  "appName": "Frontier Kart Racing",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0c1c30",
+    "captureInput": true
+  }
+}

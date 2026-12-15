@@ -1,0 +1,74 @@
+{
+  "name": "frontier-kart-racing",
+  "productName": "Frontier Kart Racing",
+  "version": "1.0.0",
+  "description": "Game balap kart arcade 3D bergaya kartun low-poly dengan 5 wilayah kejuaraan, 5 boss rival, battle racing, dan kustomisasi kendaraan.",
+  "author": "Rizky Pratama",
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "server:online": "node server/index.js online",
+    "server:local": "node server/index.js local",
+    "test:mp": "node server/test_6players.js",
+    "build:dir": "electron-builder --win dir",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^32.2.5",
+    "electron-builder": "^25.1.8",
+    "rcedit": "^5.0.2"
+  },
+  "build": {
+    "appId": "com.frontierkart.racing",
+    "productName": "Frontier Kart Racing",
+    "copyright": "Copyright © 2026 Frontier Kart Racing",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "afterPack": "electron/afterPack.js",
+    "files": [
+      "index.html",
+      "style.css",
+      "src/**/*",
+      "vendor/**/*",
+      "electron/**/*",
+      "server/**/*",
+      "!server/test_*.js",
+      "build/icon.ico",
+      "build/icon.png",
+      "!**/*.map",
+      "!backup_*",
+      "!dist/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName} Setup ${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Frontier Kart Racing",
+      "uninstallDisplayName": "Frontier Kart Racing",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "runAfterFinish": true
+    }
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}
